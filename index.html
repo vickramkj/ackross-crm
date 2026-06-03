@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ackross Institutional CRM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f6f9;color:#1a1a2e;font-size:14px}
+:root{--blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626;--gray:#6b7280;--border:#e2e8f0;--card:#fff;--sidebar:#1e293b;--sidebar-text:#94a3b8;--sidebar-active:#fff}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--sidebar);padding:0;z-index:100;display:flex;flex-direction:column}
+.sidebar-logo{padding:20px 16px;border-bottom:1px solid #334155;font-weight:700;font-size:16px;color:#fff}
+.sidebar-logo span{color:#60a5fa;font-size:11px;display:block;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 16px;color:var(--sidebar-text);cursor:pointer;transition:all .15s;font-size:13px;border-left:3px solid transparent}
+.nav-item:hover{background:#334155;color:#fff}
+.nav-item.active{background:#1d4ed8;color:#fff;border-left-color:#60a5fa}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.main{margin-left:220px;padding:24px;min-height:100vh}
+.page{display:none}.page.active{display:block}
+h1{font-size:20px;font-weight:600;margin-bottom:20px;color:#0f172a}
+h2{font-size:16px;font-weight:600;margin-bottom:14px;color:#0f172a}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.metric-card{background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border)}
+.metric-card .label{font-size:12px;color:var(--gray);margin-bottom:6px}
+.metric-card .value{font-size:26px;font-weight:600;color:#0f172a}
+.metric-card .sub{font-size:11px;color:var(--gray);margin-top:4px}
+.card{background:var(--card);border-radius:10px;border:1px solid var(--border);padding:18px;margin-bottom:16px}
+.btn{padding:8px 16px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#1d4ed8}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--red);color:#fff;padding:5px 10px;font-size:12px}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-outline{background:#fff;border:1px solid var(--border);color:#374151}.btn-outline:hover{background:#f8fafc}
+.flex{display:flex;align-items:center;gap:10px}
+.flex-between{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;outline:none;transition:border .15s;background:#fff;color:#1a1a2e}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #dbeafe}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:#374151;margin-bottom:5px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f1f5f9;color:#475569}
+.badge-purple{background:#ede9fe;color:#6d28d9}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 12px;font-size:12px;color:var(--gray);border-bottom:2px solid var(--border);font-weight:500}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}
+tr:hover td{background:#f8fafc}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative}
+.modal h2{margin-bottom:16px}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray)}
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1e293b 0%,#1e3a8a 100%);display:flex;align-items:center;justify-content:center;z-index:9999}
+#login-screen.hidden{display:none}
+.login-box{background:#fff;border-radius:14px;padding:32px;width:340px;text-align:center}
+.login-box h2{margin-bottom:6px;font-size:20px}
+.login-box p{color:var(--gray);font-size:13px;margin-bottom:20px}
+.login-box input{margin-bottom:10px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1e293b;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.stage-pill{display:inline-flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.stage-btn{padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--gray)}
+.stage-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty{text-align:center;padding:40px;color:var(--gray);font-size:13px}
+.vendor-chip{display:inline-block;padding:4px 10px;background:#ede9fe;color:#6d28d9;border-radius:6px;font-size:11px;margin:2px;cursor:pointer}
+.vendor-chip:hover{background:#ddd6fe}
+.quote-line{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.quote-line input{flex:1}
+.user-info{padding:12px 16px;border-top:1px solid #334155;margin-top:auto;color:var(--sidebar-text);font-size:12px}
+.user-info strong{color:#fff;display:block}
+.search-bar{width:280px;margin-bottom:14px}
+.overdue-dot{width:8px;height:8px;background:#ef4444;border-radius:50%;display:inline-block;margin-right:4px}
+@media(max-width:768px){
+  .sidebar{width:200px}
+  .main{margin-left:200px;padding:16px}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .cards-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .sidebar{transform:translateX(-100%);transition:.3s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:12px}
+  .mobile-toggle{display:block!important}
+  .cards-grid{grid-template-columns:1fr 1fr}
+}
+.mobile-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;background:var(--blue);color:#fff;border:none;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:16px}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div style="font-size:32px;margin-bottom:10px">🏭</div>
+    <h2>Ackross Institutional CRM</h2>
+    <p>Sign in with your work email</p>
+    <input type="text" id="api-url-input" placeholder="Paste Apps Script URL here" style="margin-bottom:14px;font-size:11px">
+    <input type="email" id="login-email" placeholder="Your work email">
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In</button>
+    <p id="login-error" style="color:#dc2626;font-size:12px;margin-top:8px;display:none"></p>
+    <p style="font-size:11px;color:#9ca3af;margin-top:14px">First time? Ask admin to add your email in the Users sheet</p>
+  </div>
+</div>
+
+<button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">Ackross CRM<span>Institutional Division</span></div>
+  <div class="nav-item active" onclick="nav('dashboard')"><span class="icon">📊</span>Dashboard</div>
+  <div class="nav-item" onclick="nav('enquiries')"><span class="icon">📋</span>Enquiries</div>
+  <div class="nav-item" onclick="nav('customers')"><span class="icon">👥</span>Customers</div>
+  <div class="nav-item" onclick="nav('quotes')"><span class="icon">📄</span>Quotes</div>
+  <div class="nav-item" onclick="nav('vendors')"><span class="icon">🏪</span>Vendors</div>
+  <div class="nav-item" onclick="nav('products')"><span class="icon">📦</span>Products</div>
+  <div id="admin-nav" style="display:none"><div class="nav-item" onclick="nav('users')"><span class="icon">⚙️</span>Team / Users</div></div>
+  <div class="user-info" id="user-info-bar"></div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <h1>Dashboard</h1>
+  <div class="cards-grid" id="dash-metrics"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card"><h2>Pipeline by Stage</h2><div id="dash-stages"></div></div>
+    <div class="card"><h2>⏰ Overdue Follow-ups</h2><div id="dash-followups"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Recent Enquiries</h2><div id="dash-recent"></div></div>
+</div>
+
+<!-- ENQUIRIES -->
+<div id="page-enquiries" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Enquiries & Orders</h1>
+    <button class="btn btn-primary" onclick="openModal('enquiry-modal')">+ New Enquiry</button>
+  </div>
+  <div class="stage-pill" id="stage-filter">
+    <button class="stage-btn active" onclick="filterStage('All',this)">All</button>
+    <button class="stage-btn" onclick="filterStage('Enquiry',this)">Enquiry</button>
+    <button class="stage-btn" onclick="filterStage('Quoted',this)">Quoted</button>
+    <button class="stage-btn" onclick="filterStage('Negotiating',this)">Negotiating</button>
+    <button class="stage-btn" onclick="filterStage('Won',this)">Won ✓</button>
+    <button class="stage-btn" onclick="filterStage('Lost',this)">Lost ✗</button>
+  </div>
+  <input type="search" class="search-bar" placeholder="Search customer, product..." oninput="renderEnquiries()" id="enq-search">
+  <div class="card" style="padding:0;overflow:auto"><div id="enquiries-table"></div></div>
+</div>
+
+<!-- CUSTOMERS -->
+<div id="page-customers" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Customers</h1>
+    <button class="btn btn-primary" onclick="openModal('customer-modal')">+ Add Customer</button>
+  </div>
+  <input type="search" class="search-bar" placeholder="Search name, company, city..." oninput="renderCustomers()" id="cust-search">
+  <div class="card" style="padding:0;overflow:auto"><div id="customers-table"></div></div>
+</div>
+
+<!-- QUOTES -->
+<div id="page-quotes" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Quotes</h1>
+    <button class="btn btn-success" onclick="openQuoteModal()">+ Generate Quote</button>
+  </div>
+  <div class="card" style="padding:0;overflow:auto"><div id="quotes-table"></div></div>
+</div>
+
+<!-- VENDORS -->
+<div id="page-vendors" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Vendor Directory</h1>
+    <button class="btn btn-primary" onclick="openModal('vendor-modal')">+ Add Vendor</button>
+  </div>
+  <input type="search" class="search-bar" placeholder="Search vendor, product category..." oninput="renderVendors()" id="vendor-search">
+  <div id="vendor-suggestion" class="card" style="display:none;border-left:4px solid #8b5cf6;background:#faf5ff;margin-bottom:12px"></div>
+  <div class="card" style="padding:0;overflow:auto"><div id="vendors-table"></div></div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="page-products" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Products & Pricing</h1>
+    <button class="btn btn-primary" onclick="openModal('product-modal')">+ Add Product</button>
+  </div>
+  <div class="card" style="padding:0;overflow:auto"><div id="products-table"></div></div>
+</div>
+
+<!-- USERS -->
+<div id="page-users" class="page">
+  <div class="flex-between">
+    <h1 style="margin:0">Team Members</h1>
+    <button class="btn btn-primary" onclick="openModal('user-modal')">+ Add User</button>
+  </div>
+  <div class="card" style="padding:0;overflow:auto"><div id="users-table"></div></div>
+</div>
+
+</div><!-- end main -->
+
+<!-- MODALS -->
+
+<!-- ENQUIRY MODAL -->
+<div class="modal-overlay" id="enquiry-modal">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('enquiry-modal')">✕</button>
+  <h2 id="enq-modal-title">New Enquiry</h2>
+  <input type="hidden" id="enq-id">
+  <div class="form-row">
+    <div class="form-group">
+      <label>Customer *</label>
+      <select id="enq-customer" onchange="fillCustomerName()"><option value="">Select customer...</option></select>
+    </div>
+    <div class="form-group">
+      <label>Customer Name (or type new)</label>
+      <input type="text" id="enq-custname" placeholder="Customer name">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Stage</label>
+      <select id="enq-stage">
+        <option>Enquiry</option><option>Quoted</option><option>Negotiating</option><option>Won</option><option>Lost</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Estimated Value (₹)</label>
+      <input type="number" id="enq-value" placeholder="0">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Products Required</label>
+    <input type="text" id="enq-products" placeholder="e.g. Bedsheets 200TC, Pillow Covers, Towels">
+  </div>
+  <div class="form-group">
+    <label>Quantity / Details</label>
+    <input type="text" id="enq-qty" placeholder="e.g. 500 sets, 200 pcs">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Follow-up Date</label>
+      <input type="date" id="enq-followup">
+    </div>
+    <div class="form-group">
+      <label>Quote ID (if quoted)</label>
+      <input type="text" id="enq-quoteid" placeholder="QUO-...">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Client Comments / Feedback</label>
+    <textarea id="enq-comments" rows="2" placeholder="What did the client say about our quote?"></textarea>
+  </div>
+  <div class="form-group">
+    <label>Internal Notes</label>
+    <textarea id="enq-notes" rows="2" placeholder="Internal team notes..."></textarea>
+  </div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('enquiry-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveEnquiry()">Save Enquiry</button>
+  </div>
+</div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-overlay" id="customer-modal">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('customer-modal')">✕</button>
+  <h2 id="cust-modal-title">Add Customer</h2>
+  <input type="hidden" id="cust-id">
+  <div class="form-row">
+    <div class="form-group"><label>Name *</label><input type="text" id="cust-name"></div>
+    <div class="form-group"><label>Company / Organisation</label><input type="text" id="cust-company"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Phone *</label><input type="tel" id="cust-phone"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="cust-email"></div>
+  </div>
+  <div class="form-group"><label>Address</label><textarea id="cust-address" rows="2"></textarea></div>
+  <div class="form-row">
+    <div class="form-group"><label>City</label><input type="text" id="cust-city"></div>
+    <div class="form-group"><label>GSTIN</label><input type="text" id="cust-gstin" placeholder="27AAPFU0939F1ZV"></div>
+  </div>
+  <div class="form-group"><label>Notes</label><textarea id="cust-notes" rows="2" placeholder="Key info about this customer..."></textarea></div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('customer-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+  </div>
+</div>
+</div>
+
+<!-- QUOTE MODAL -->
+<div class="modal-overlay" id="quote-modal">
+<div class="modal" style="max-width:680px">
+  <button class="modal-close" onclick="closeModal('quote-modal')">✕</button>
+  <h2>Generate Quote</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Customer *</label>
+      <select id="q-customer" onchange="fillQuoteCustomer()"><option value="">Select...</option></select>
+    </div>
+    <div class="form-group">
+      <label>Valid Until</label>
+      <input type="date" id="q-validuntil">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Linked Enquiry (optional)</label>
+    <select id="q-enquiry"><option value="">None</option></select>
+  </div>
+  <h2 style="font-size:14px;margin:12px 0 8px">Line Items</h2>
+  <div id="quote-lines"></div>
+  <button class="btn btn-outline btn-sm" onclick="addQuoteLine()" style="margin-bottom:12px">+ Add Line</button>
+  <div style="background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:14px">
+    <div class="flex-between"><span style="font-weight:500">Total Value</span><span id="q-total" style="font-size:20px;font-weight:600;color:#1e40af">₹0</span></div>
+  </div>
+  <div class="form-group"><label>Terms & Notes</label><textarea id="q-notes" rows="2" placeholder="Delivery: 15 days | Payment: 30 days credit | GST extra"></textarea></div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('quote-modal')">Cancel</button>
+    <button class="btn btn-success" onclick="saveQuote()">Save & Download Quote</button>
+  </div>
+</div>
+</div>
+
+<!-- VENDOR MODAL -->
+<div class="modal-overlay" id="vendor-modal">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('vendor-modal')">✕</button>
+  <h2 id="v-modal-title">Add Vendor</h2>
+  <input type="hidden" id="v-id">
+  <div class="form-row">
+    <div class="form-group"><label>Vendor Name *</label><input type="text" id="v-name"></div>
+    <div class="form-group"><label>Contact Person</label><input type="text" id="v-contact"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Phone</label><input type="tel" id="v-phone"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="v-email"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>City</label><input type="text" id="v-city"></div>
+    <div class="form-group"><label>Rating (1-5)</label><input type="number" id="v-rating" min="1" max="5" placeholder="4"></div>
+  </div>
+  <div class="form-group"><label>Product Categories (comma separated)</label><input type="text" id="v-cats" placeholder="Bedsheets, Towels, Uniforms"></div>
+  <div class="form-group"><label>Price Notes</label><textarea id="v-notes" rows="2" placeholder="e.g. Best rates for bulk bedsheets, min order 200 pcs"></textarea></div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('vendor-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveVendor()">Save Vendor</button>
+  </div>
+</div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+  <h2 id="p-modal-title">Add Product</h2>
+  <input type="hidden" id="p-id">
+  <div class="form-row">
+    <div class="form-group"><label>Product Name *</label><input type="text" id="p-name" placeholder="e.g. Bedsheet 200TC King Size"></div>
+    <div class="form-group"><label>Category</label>
+      <select id="p-cat">
+        <option>Bedsheets</option><option>Pillow Covers</option><option>Towels</option><option>Blankets</option><option>Uniforms</option><option>Mattress Covers</option><option>Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row-3">
+    <div class="form-group"><label>Unit</label><input type="text" id="p-unit" placeholder="pcs / set / kg"></div>
+    <div class="form-group"><label>Standard Price (₹)</label><input type="number" id="p-price"></div>
+    <div class="form-group"><label>Last Quoted Price (₹)</label><input type="number" id="p-lastprice"></div>
+  </div>
+  <div class="form-group"><label>Notes</label><textarea id="p-notes" rows="2"></textarea></div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('product-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+  </div>
+</div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-overlay" id="user-modal">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('user-modal')">✕</button>
+  <h2>Add Team Member</h2>
+  <div class="form-row">
+    <div class="form-group"><label>Name *</label><input type="text" id="u-name"></div>
+    <div class="form-group"><label>Email *</label><input type="email" id="u-email"></div>
+  </div>
+  <div class="form-group"><label>Role</label>
+    <select id="u-role"><option value="sales">Sales</option><option value="admin">Admin</option></select>
+  </div>
+  <div class="flex" style="justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btn-outline" onclick="closeModal('user-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveUser()">Add User</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let API_URL = localStorage.getItem('crm_api_url') || '';
+let USER = JSON.parse(localStorage.getItem('crm_user') || 'null');
+let DATA = { Enquiries:[], Customers:[], Quotes:[], Vendors:[], Products:[], Users:[] };
+let currentStageFilter = 'All';
+
+// ---- AUTH ----
+async function doLogin() {
+  const url = document.getElementById('api-url-input').value.trim();
+  const email = document.getElementById('login-email').value.trim();
+  if (url) { API_URL = url; localStorage.setItem('crm_api_url', url); }
+  if (!API_URL) { showLoginError('Please paste your Apps Script URL'); return; }
+  if (!email) { showLoginError('Please enter your email'); return; }
+  try {
+    const r = await api({ action:'login', email });
+    if (r.success) {
+      USER = r;
+      localStorage.setItem('crm_user', JSON.stringify(USER));
+      document.getElementById('login-screen').classList.add('hidden');
+      initApp();
+    } else {
+      showLoginError(r.error || 'Login failed');
+    }
+  } catch(e) { showLoginError('Cannot connect. Check your Apps Script URL.'); }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function logout() {
+  localStorage.removeItem('crm_user');
+  location.reload();
+}
+
+// ---- INIT ----
+function initApp() {
+  if (!USER) return;
+  document.getElementById('user-info-bar').innerHTML = `<strong>${USER.name}</strong>${USER.role} · <a href="#" onclick="logout()" style="color:#94a3b8;font-size:11px">Sign out</a>`;
+  if (USER.role === 'admin') document.getElementById('admin-nav').style.display = 'block';
+  loadAll();
+}
+
+async function loadAll() {
+  showToast('Loading data...');
+  await Promise.all([
+    fetchData('Enquiries'), fetchData('Customers'), fetchData('Quotes'),
+    fetchData('Vendors'), fetchData('Products'), fetchData('Users')
+  ]);
+  loadDashboard();
+  renderEnquiries(); renderCustomers(); renderQuotes(); renderVendors(); renderProducts(); renderUsers();
+  showToast('Data loaded ✓');
+}
+
+async function fetchData(sheet) {
+  try {
+    const r = await api({ action:'getAll', sheet, email:USER.email, role:USER.role });
+    DATA[sheet] = Array.isArray(r) ? r : [];
+  } catch(e) { DATA[sheet] = []; }
+}
+
+// ---- API ----
+async function api(params) {
+  const url = API_URL + '?' + new URLSearchParams(params).toString();
+  const r = await fetch(url);
+  return r.json();
+}
+
+// ---- NAVIGATION ----
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (window.innerWidth <= 600) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ---- MODAL ----
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ---- TOAST ----
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ---- STAGE BADGE ----
+function stageBadge(s) {
+  const map = {Enquiry:'badge-blue',Quoted:'badge-amber',Negotiating:'badge-purple',Won:'badge-green',Lost:'badge-red'};
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+
+// ---- DASHBOARD ----
+async function loadDashboard() {
+  try {
+    const d = await api({ action:'getDashboard', email:USER.email, role:USER.role });
+    const fmt = n => '₹' + (parseFloat(n)||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+    document.getElementById('dash-metrics').innerHTML = `
+      <div class="metric-card"><div class="label">Total Enquiries</div><div class="value">${d.totalEnquiries}</div></div>
+      <div class="metric-card"><div class="label">Customers</div><div class="value">${d.totalCustomers}</div></div>
+      <div class="metric-card"><div class="label">Quotes Sent</div><div class="value">${d.totalQuotes}</div></div>
+      <div class="metric-card"><div class="label">Pipeline Value</div><div class="value" style="font-size:18px">${fmt(d.pipelineValue)}</div></div>
+      <div class="metric-card"><div class="label">Won Value</div><div class="value" style="font-size:18px;color:#16a34a">${fmt(d.wonValue)}</div></div>
+      <div class="metric-card"><div class="label">Overdue Follow-ups</div><div class="value" style="color:#dc2626">${d.overdueFollowUps}</div></div>
+    `;
+    const stages = d.stages || {};
+    document.getElementById('dash-stages').innerHTML = Object.entries(stages).map(([s,c]) =>
+      `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9">
+        ${stageBadge(s)}<strong>${c}</strong></div>`).join('') || '<p class="empty">No data yet</p>';
+
+    const recent = (d.recentEnquiries||[]);
+    document.getElementById('dash-recent').innerHTML = recent.length ? `
+      <table><thead><tr><th>Customer</th><th>Products</th><th>Stage</th><th>Value</th><th>Follow-up</th></tr></thead><tbody>
+      ${recent.map(e=>`<tr><td>${e.CustomerName||'-'}</td><td>${(e.Products||'').substring(0,40)}</td><td>${stageBadge(e.Stage)}</td><td>₹${(parseFloat(e.EstimatedValue)||0).toLocaleString('en-IN')}</td><td>${e.FollowUpDate||'-'}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="empty">No recent enquiries</p>';
+
+    document.getElementById('dash-followups').innerHTML = d.overdueFollowUps > 0
+      ? `<p style="color:#dc2626;font-size:13px"><span class="overdue-dot"></span>${d.overdueFollowUps} enquiry/ies need follow-up today or earlier</p><button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="filterStage('All',null);nav('enquiries')">View Enquiries</button>`
+      : '<p style="color:#16a34a;font-size:13px">✓ All follow-ups are on track</p>';
+  } catch(e) {}
+}
+
+// ---- ENQUIRIES ----
+function filterStage(stage, btn) {
+  currentStageFilter = stage;
+  document.querySelectorAll('#stage-filter .stage-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderEnquiries();
+}
+
+function renderEnquiries() {
+  const search = (document.getElementById('enq-search')?.value||'').toLowerCase();
+  let rows = DATA.Enquiries.filter(e => {
+    if (currentStageFilter !== 'All' && e.Stage !== currentStageFilter) return false;
+    if (search && !JSON.stringify(e).toLowerCase().includes(search)) return false;
+    return true;
+  });
+  const fmt = n => '₹' + (parseFloat(n)||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+  document.getElementById('enquiries-table').innerHTML = rows.length ? `
+    <table><thead><tr><th>Customer</th><th>Products</th><th>Stage</th><th>Value</th><th>Follow-up</th><th>Comments</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map(e=>`<tr>
+      <td><strong>${e.CustomerName||'-'}</strong></td>
+      <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.Products||'-'}</td>
+      <td>${stageBadge(e.Stage)}</td>
+      <td>${fmt(e.EstimatedValue)}</td>
+      <td style="color:${e.FollowUpDate && e.FollowUpDate < new Date().toISOString().split('T')[0] && e.Stage!='Won' && e.Stage!='Lost' ? '#dc2626':'inherit'}">${e.FollowUpDate||'-'}</td>
+      <td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6b7280;font-size:12px">${e.ClientComments||'-'}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="editEnquiry('${e.ID}')">Edit</button></td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No enquiries found</div>';
+}
+
+function editEnquiry(id) {
+  const e = DATA.Enquiries.find(x=>x.ID===id);
+  if (!e) return;
+  document.getElementById('enq-modal-title').textContent = 'Edit Enquiry';
+  document.getElementById('enq-id').value = e.ID;
+  document.getElementById('enq-custname').value = e.CustomerName||'';
+  document.getElementById('enq-stage').value = e.Stage||'Enquiry';
+  document.getElementById('enq-value').value = e.EstimatedValue||'';
+  document.getElementById('enq-products').value = e.Products||'';
+  document.getElementById('enq-qty').value = e.Quantity||'';
+  document.getElementById('enq-followup').value = e.FollowUpDate||'';
+  document.getElementById('enq-quoteid').value = e.QuoteID||'';
+  document.getElementById('enq-comments').value = e.ClientComments||'';
+  document.getElementById('enq-notes').value = e.InternalNotes||'';
+  openModal('enquiry-modal');
+}
+
+function fillCustomerName() {
+  const sel = document.getElementById('enq-customer');
+  const cust = DATA.Customers.find(c => c.ID === sel.value);
+  if (cust) document.getElementById('enq-custname').value = cust.Name + (cust.Company ? ` (${cust.Company})` : '');
+}
+
+async function saveEnquiry() {
+  const id = document.getElementById('enq-id').value;
+  const data = {
+    CustomerID: document.getElementById('enq-customer').value,
+    CustomerName: document.getElementById('enq-custname').value,
+    SalespersonEmail: USER.email,
+    Stage: document.getElementById('enq-stage').value,
+    EstimatedValue: document.getElementById('enq-value').value,
+    Products: document.getElementById('enq-products').value,
+    Quantity: document.getElementById('enq-qty').value,
+    FollowUpDate: document.getElementById('enq-followup').value,
+    QuoteID: document.getElementById('enq-quoteid').value,
+    ClientComments: document.getElementById('enq-comments').value,
+    InternalNotes: document.getElementById('enq-notes').value
+  };
+  if (!data.CustomerName) { alert('Please enter customer name'); return; }
+  try {
+    const r = id ? await api({action:'updateRow',sheet:'Enquiries',id,data:JSON.stringify(data)})
+                 : await api({action:'addRow',sheet:'Enquiries',data:JSON.stringify(data)});
+    if (r.success || r.error === undefined) {
+      showToast(id ? 'Enquiry updated ✓' : 'Enquiry added ✓');
+      closeModal('enquiry-modal');
+      document.getElementById('enq-id').value = '';
+      await fetchData('Enquiries');
+      renderEnquiries(); loadDashboard();
+    }
+  } catch(e) { showToast('Error saving'); }
+}
+
+// ---- CUSTOMERS ----
+function renderCustomers() {
+  const search = (document.getElementById('cust-search')?.value||'').toLowerCase();
+  let rows = DATA.Customers.filter(c => !search || JSON.stringify(c).toLowerCase().includes(search));
+  document.getElementById('customers-table').innerHTML = rows.length ? `
+    <table><thead><tr><th>Name</th><th>Company</th><th>Phone</th><th>Email</th><th>City</th><th>GSTIN</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map(c=>`<tr>
+      <td><strong>${c.Name}</strong></td><td>${c.Company||'-'}</td><td>${c.Phone||'-'}</td>
+      <td>${c.Email||'-'}</td><td>${c.City||'-'}</td>
+      <td style="font-size:11px;font-family:monospace">${c.GSTIN||'-'}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="editCustomer('${c.ID}')">Edit</button></td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No customers yet</div>';
+}
+
+function editCustomer(id) {
+  const c = DATA.Customers.find(x=>x.ID===id);
+  if (!c) return;
+  document.getElementById('cust-modal-title').textContent = 'Edit Customer';
+  document.getElementById('cust-id').value = c.ID;
+  document.getElementById('cust-name').value = c.Name||'';
+  document.getElementById('cust-company').value = c.Company||'';
+  document.getElementById('cust-phone').value = c.Phone||'';
+  document.getElementById('cust-email').value = c.Email||'';
+  document.getElementById('cust-address').value = c.Address||'';
+  document.getElementById('cust-city').value = c.City||'';
+  document.getElementById('cust-gstin').value = c.GSTIN||'';
+  document.getElementById('cust-notes').value = c.Notes||'';
+  openModal('customer-modal');
+}
+
+async function saveCustomer() {
+  const id = document.getElementById('cust-id').value;
+  const data = {
+    Name: document.getElementById('cust-name').value,
+    Company: document.getElementById('cust-company').value,
+    Phone: document.getElementById('cust-phone').value,
+    Email: document.getElementById('cust-email').value,
+    Address: document.getElementById('cust-address').value,
+    City: document.getElementById('cust-city').value,
+    GSTIN: document.getElementById('cust-gstin').value,
+    SalespersonEmail: USER.email,
+    Notes: document.getElementById('cust-notes').value
+  };
+  if (!data.Name) { alert('Name is required'); return; }
+  try {
+    const r = id ? await api({action:'updateRow',sheet:'Customers',id,data:JSON.stringify(data)})
+                 : await api({action:'addRow',sheet:'Customers',data:JSON.stringify(data)});
+    showToast(id ? 'Customer updated ✓' : 'Customer added ✓');
+    closeModal('customer-modal');
+    document.getElementById('cust-id').value = '';
+    await fetchData('Customers');
+    renderCustomers(); populateCustomerSelects();
+  } catch(e) { showToast('Error saving'); }
+}
+
+// ---- QUOTES ----
+let quoteLines = [];
+
+function renderQuotes() {
+  const fmt = n => '₹' + (parseFloat(n)||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+  document.getElementById('quotes-table').innerHTML = DATA.Quotes.length ? `
+    <table><thead><tr><th>Quote ID</th><th>Customer</th><th>Date</th><th>Valid Until</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    ${DATA.Quotes.map(q=>`<tr>
+      <td style="font-family:monospace;font-size:12px">${q.ID}</td>
+      <td><strong>${q.CustomerName||'-'}</strong></td>
+      <td>${q.Date||'-'}</td><td>${q.ValidUntil||'-'}</td>
+      <td><strong>${fmt(q.TotalValue)}</strong></td>
+      <td>${stageBadge(q.Status||'Draft')}</td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No quotes yet. Generate one from the button above.</div>';
+}
+
+function addQuoteLine(prod) {
+  const idx = quoteLines.length;
+  quoteLines.push({});
+  const prodOptions = DATA.Products.map(p =>
+    `<option value="${p.ID}" data-price="${p.StandardPrice}" data-unit="${p.Unit}">${p.ProductName} (${p.Unit||'pcs'})</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'quote-line';
+  div.id = 'ql-' + idx;
+  const hasProducts = DATA.Products.length > 0;
+  div.innerHTML = hasProducts ? `
+    <select onchange="pickProduct(${idx},this)" style="flex:2">
+      <option value="">Select product...</option>${prodOptions}
+    </select>
+    <input type="number" placeholder="Qty" id="ql-qty-${idx}" oninput="calcQuoteTotal()" style="width:70px;flex:none">
+    <input type="number" placeholder="Unit Price ₹" id="ql-price-${idx}" oninput="calcQuoteTotal()" style="width:110px;flex:none">
+    <span id="ql-amt-${idx}" style="min-width:80px;text-align:right;font-weight:500;color:#1e40af">₹0</span>
+    <button onclick="removeQuoteLine(${idx})" style="background:none;border:none;color:#dc2626;font-size:16px;cursor:pointer">✕</button>`
+  : `
+    <input type="text" placeholder="Product / description" id="ql-desc-${idx}" style="flex:2">
+    <input type="number" placeholder="Qty" id="ql-qty-${idx}" oninput="calcQuoteTotal()" style="width:70px;flex:none">
+    <input type="number" placeholder="Unit Price ₹" id="ql-price-${idx}" oninput="calcQuoteTotal()" style="width:110px;flex:none">
+    <span id="ql-amt-${idx}" style="min-width:80px;text-align:right;font-weight:500;color:#1e40af">₹0</span>
+    <button onclick="removeQuoteLine(${idx})" style="background:none;border:none;color:#dc2626;font-size:16px;cursor:pointer">✕</button>`;
+  document.getElementById('quote-lines').appendChild(div);
+}
+
+function pickProduct(idx, sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const price = opt.getAttribute('data-price');
+  if (price) document.getElementById('ql-price-'+idx).value = price;
+  calcQuoteTotal();
+}
+
+function removeQuoteLine(idx) {
+  document.getElementById('ql-'+idx)?.remove();
+  calcQuoteTotal();
+}
+
+function calcQuoteTotal() {
+  let total = 0;
+  document.querySelectorAll('.quote-line').forEach(line => {
+    const id = line.id.replace('ql-','');
+    const qty = parseFloat(document.getElementById('ql-qty-'+id)?.value)||0;
+    const price = parseFloat(document.getElementById('ql-price-'+id)?.value)||0;
+    const amt = qty * price;
+    const amtEl = document.getElementById('ql-amt-'+id);
+    if (amtEl) amtEl.textContent = '₹' + amt.toLocaleString('en-IN',{maximumFractionDigits:0});
+    total += amt;
+  });
+  document.getElementById('q-total').textContent = '₹' + total.toLocaleString('en-IN',{maximumFractionDigits:0});
+}
+
+function openQuoteModal() {
+  populateCustomerSelects();
+  quoteLines = [];
+  document.getElementById('quote-lines').innerHTML = '';
+  document.getElementById('q-total').textContent = '₹0';
+  document.getElementById('q-customer').value = '';
+  document.getElementById('q-enquiry').value = '';
+  document.getElementById('q-validuntil').value = '';
+  document.getElementById('q-notes').value = '';
+  openModal('quote-modal');
+}
+
+function fillQuoteCustomer() {}
+
+async function saveQuote() {
+  const custId = document.getElementById('q-customer').value;
+  const cust = DATA.Customers.find(c=>c.ID===custId);
+  if (!custId) { alert('Please select a customer first.\n\nIf the dropdown is empty, go to Customers section and add a customer first.'); return; }
+
+  const lines = [];
+  document.querySelectorAll('.quote-line').forEach(line => {
+    const id = line.id.replace('ql-','');
+    const sel = line.querySelector('select');
+    const prodId = sel?.value;
+    const prod = DATA.Products.find(p=>p.ID===prodId);
+    const qty = parseFloat(document.getElementById('ql-qty-'+id)?.value)||0;
+    const price = parseFloat(document.getElementById('ql-price-'+id)?.value)||0;
+    if (qty && price) {
+      const name = prodId && prod ? prod.ProductName : (document.getElementById('ql-desc-'+id)?.value || 'Product');
+      lines.push({ productId:prodId||'', name, qty, price, amount: qty*price });
+    }
+  });
+
+  if (!lines.length) {
+    alert('Please add at least one line item.\n\n1. Click "+ Add Line"\n2. Select a product (or type a description)\n3. Enter quantity and price');
+    return;
+  }
+
+  const total = lines.reduce((s,l)=>s+l.amount,0);
+  const validUntil = document.getElementById('q-validuntil').value;
+  const notes = document.getElementById('q-notes').value;
+  const data = {
+    EnquiryID: document.getElementById('q-enquiry').value,
+    CustomerID: custId,
+    CustomerName: cust?.Name||'',
+    SalespersonEmail: USER.email,
+    ValidUntil: validUntil,
+    LineItems: JSON.stringify(lines),
+    TotalValue: total,
+    Status: 'Sent'
+  };
+
+  try {
+    showToast('Saving quote...');
+    const r = await api({action:'addRow',sheet:'Quotes',data:JSON.stringify(data)});
+    if (r.error) { alert('Error from server: ' + r.error); return; }
+    showToast('Quote saved ✓ Opening PDF...');
+    closeModal('quote-modal');
+    generateQuotePDF(r.id||'QUO-NEW', cust, lines, total, validUntil, notes);
+    await fetchData('Quotes'); renderQuotes();
+    quoteLines = [];
+    document.getElementById('quote-lines').innerHTML = '';
+  } catch(e) {
+    alert('Could not save quote. Error: ' + e.message + '\n\nTry refreshing the page and logging in again.');
+  }
+}
+
+function generateQuotePDF(quoteId, cust, lines, total, validUntil, notes) {
+  const today = new Date().toLocaleDateString('en-IN');
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Quote ${quoteId}</title>
+  <style>body{font-family:Arial,sans-serif;padding:40px;color:#1a1a2e;max-width:800px;margin:0 auto}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;padding-bottom:20px;border-bottom:2px solid #2563eb}
+  .company{font-size:22px;font-weight:700;color:#1e3a8a}.sub{font-size:12px;color:#6b7280}
+  .quote-info{text-align:right}.quote-no{font-size:18px;font-weight:700;color:#2563eb}
+  table{width:100%;border-collapse:collapse;margin:20px 0}
+  th{background:#1e3a8a;color:#fff;padding:10px 12px;text-align:left;font-size:13px}
+  td{padding:10px 12px;border-bottom:1px solid #e2e8f0;font-size:13px}
+  tr:nth-child(even){background:#f8fafc}
+  .total-row{background:#1e3a8a!important;color:#fff;font-weight:700}
+  .footer{margin-top:30px;font-size:12px;color:#6b7280;border-top:1px solid #e2e8f0;padding-top:16px}
+  @media print{button{display:none}}
+  </style></head><body>
+  <div class="header">
+    <div><div class="company">Panchajanya Fashions Pvt Ltd</div>
+    <div class="sub">Ackross Brand · Institutional Division</div>
+    <div class="sub">Bangalore, Karnataka</div></div>
+    <div class="quote-info">
+      <div class="quote-no">QUOTATION</div>
+      <div class="sub">Ref: ${quoteId}</div>
+      <div class="sub">Date: ${today}</div>
+      <div class="sub">Valid Until: ${validUntil||'30 days'}</div>
+    </div>
+  </div>
+  <div style="margin-bottom:20px">
+    <strong>To:</strong><br>
+    ${cust?.Name||''}<br>
+    ${cust?.Company||''}<br>
+    ${cust?.Address||''}<br>
+    ${cust?.City||''}<br>
+    ${cust?.GSTIN ? 'GSTIN: '+cust.GSTIN : ''}
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead>
+    <tbody>
+    ${lines.map((l,i)=>`<tr><td>${i+1}</td><td>${l.name}</td><td>${l.qty}</td><td>₹${l.price.toLocaleString('en-IN')}</td><td>₹${l.amount.toLocaleString('en-IN')}</td></tr>`).join('')}
+    <tr class="total-row"><td colspan="4" style="text-align:right">TOTAL</td><td>₹${total.toLocaleString('en-IN')}</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:#6b7280">${notes||''}</p>
+  <div class="footer">
+    <p>This is a computer-generated quotation. For queries, please contact us.</p>
+    <p style="margin-top:40px">Authorised Signatory</p>
+    <p>________________________</p>
+  </div>
+  <button onclick="window.print()" style="margin-top:20px;padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px">🖨️ Print / Save as PDF</button>
+  </body></html>`);
+  w.document.close();
+}
+
+// ---- VENDORS ----
+function renderVendors() {
+  const search = (document.getElementById('vendor-search')?.value||'').toLowerCase();
+  let rows = DATA.Vendors.filter(v => !search || JSON.stringify(v).toLowerCase().includes(search));
+  if (search) suggestVendors(search);
+  document.getElementById('vendors-table').innerHTML = rows.length ? `
+    <table><thead><tr><th>Vendor</th><th>Contact</th><th>Phone</th><th>Categories</th><th>City</th><th>Rating</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map(v=>`<tr>
+      <td><strong>${v.VendorName}</strong></td>
+      <td>${v.ContactPerson||'-'}</td>
+      <td>${v.Phone||'-'}</td>
+      <td>${(v.ProductCategories||'').split(',').map(c=>`<span class="vendor-chip">${c.trim()}</span>`).join('')}</td>
+      <td>${v.City||'-'}</td>
+      <td>${'⭐'.repeat(parseInt(v.Rating)||0)||'-'}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="editVendor('${v.ID}')">Edit</button></td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No vendors yet</div>';
+}
+
+function suggestVendors(keyword) {
+  const matches = DATA.Vendors.filter(v =>
+    (v.ProductCategories||'').toLowerCase().includes(keyword) ||
+    (v.VendorName||'').toLowerCase().includes(keyword)
+  );
+  const box = document.getElementById('vendor-suggestion');
+  if (matches.length) {
+    box.style.display = 'block';
+    box.innerHTML = `<h2 style="font-size:13px;color:#6d28d9;margin-bottom:8px">💡 Suggested vendors for "${keyword}"</h2>` +
+      matches.map(v=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ede9fe">
+        <span><strong>${v.VendorName}</strong> · ${v.ContactPerson||''}</span>
+        <span style="color:#6b7280">${v.Phone||''}</span></div>`).join('');
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function editVendor(id) {
+  const v = DATA.Vendors.find(x=>x.ID===id);
+  if (!v) return;
+  document.getElementById('v-modal-title').textContent = 'Edit Vendor';
+  document.getElementById('v-id').value = v.ID;
+  document.getElementById('v-name').value = v.VendorName||'';
+  document.getElementById('v-contact').value = v.ContactPerson||'';
+  document.getElementById('v-phone').value = v.Phone||'';
+  document.getElementById('v-email').value = v.Email||'';
+  document.getElementById('v-city').value = v.City||'';
+  document.getElementById('v-rating').value = v.Rating||'';
+  document.getElementById('v-cats').value = v.ProductCategories||'';
+  document.getElementById('v-notes').value = v.PriceNotes||'';
+  openModal('vendor-modal');
+}
+
+async function saveVendor() {
+  const id = document.getElementById('v-id').value;
+  const data = {
+    VendorName: document.getElementById('v-name').value,
+    ContactPerson: document.getElementById('v-contact').value,
+    Phone: document.getElementById('v-phone').value,
+    Email: document.getElementById('v-email').value,
+    City: document.getElementById('v-city').value,
+    Rating: document.getElementById('v-rating').value,
+    ProductCategories: document.getElementById('v-cats').value,
+    PriceNotes: document.getElementById('v-notes').value
+  };
+  if (!data.VendorName) { alert('Vendor name is required'); return; }
+  try {
+    const r = id ? await api({action:'updateRow',sheet:'Vendors',id,data:JSON.stringify(data)})
+                 : await api({action:'addRow',sheet:'Vendors',data:JSON.stringify(data)});
+    showToast(id ? 'Vendor updated ✓' : 'Vendor added ✓');
+    closeModal('vendor-modal');
+    document.getElementById('v-id').value = '';
+    await fetchData('Vendors'); renderVendors();
+  } catch(e) { showToast('Error saving'); }
+}
+
+// ---- PRODUCTS ----
+function renderProducts() {
+  const fmt = n => n ? '₹' + parseFloat(n).toLocaleString('en-IN') : '-';
+  document.getElementById('products-table').innerHTML = DATA.Products.length ? `
+    <table><thead><tr><th>Product</th><th>Category</th><th>Unit</th><th>Standard Price</th><th>Last Quoted</th><th>Actions</th></tr></thead><tbody>
+    ${DATA.Products.map(p=>`<tr>
+      <td><strong>${p.ProductName}</strong></td>
+      <td><span class="badge badge-blue">${p.Category||'-'}</span></td>
+      <td>${p.Unit||'-'}</td>
+      <td>${fmt(p.StandardPrice)}</td>
+      <td>${fmt(p.LastQuotedPrice)}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="editProduct('${p.ID}')">Edit</button></td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No products yet. Add your product catalogue.</div>';
+}
+
+function editProduct(id) {
+  const p = DATA.Products.find(x=>x.ID===id);
+  if (!p) return;
+  document.getElementById('p-modal-title').textContent = 'Edit Product';
+  document.getElementById('p-id').value = p.ID;
+  document.getElementById('p-name').value = p.ProductName||'';
+  document.getElementById('p-cat').value = p.Category||'Bedsheets';
+  document.getElementById('p-unit').value = p.Unit||'';
+  document.getElementById('p-price').value = p.StandardPrice||'';
+  document.getElementById('p-lastprice').value = p.LastQuotedPrice||'';
+  document.getElementById('p-notes').value = p.Notes||'';
+  openModal('product-modal');
+}
+
+async function saveProduct() {
+  const id = document.getElementById('p-id').value;
+  const data = {
+    ProductName: document.getElementById('p-name').value,
+    Category: document.getElementById('p-cat').value,
+    Unit: document.getElementById('p-unit').value,
+    StandardPrice: document.getElementById('p-price').value,
+    LastQuotedPrice: document.getElementById('p-lastprice').value,
+    Notes: document.getElementById('p-notes').value
+  };
+  if (!data.ProductName) { alert('Product name is required'); return; }
+  try {
+    const r = id ? await api({action:'updateRow',sheet:'Products',id,data:JSON.stringify(data)})
+                 : await api({action:'addRow',sheet:'Products',data:JSON.stringify(data)});
+    showToast(id ? 'Product updated ✓' : 'Product added ✓');
+    closeModal('product-modal');
+    document.getElementById('p-id').value = '';
+    await fetchData('Products'); renderProducts();
+  } catch(e) { showToast('Error saving'); }
+}
+
+// ---- USERS ----
+function renderUsers() {
+  document.getElementById('users-table').innerHTML = DATA.Users.length ? `
+    <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th></tr></thead><tbody>
+    ${DATA.Users.map(u=>`<tr>
+      <td><strong>${u.Name}</strong></td>
+      <td>${u.Email}</td>
+      <td><span class="badge ${u.Role==='admin'?'badge-purple':'badge-blue'}">${u.Role}</span></td>
+      <td>${u.Active===true||u.Active==='TRUE'?'✅':'❌'}</td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No users. Add team members here.</div>';
+}
+
+async function saveUser() {
+  const data = {
+    Email: document.getElementById('u-email').value,
+    Name: document.getElementById('u-name').value,
+    Role: document.getElementById('u-role').value,
+    Active: true
+  };
+  if (!data.Email || !data.Name) { alert('Name and email required'); return; }
+  try {
+    await api({action:'addRow',sheet:'Users',data:JSON.stringify(data)});
+    showToast('User added ✓');
+    closeModal('user-modal');
+    await fetchData('Users'); renderUsers();
+  } catch(e) { showToast('Error saving'); }
+}
+
+// ---- HELPERS ----
+function populateCustomerSelects() {
+  const opts = '<option value="">Select customer...</option>' +
+    DATA.Customers.map(c=>`<option value="${c.ID}">${c.Name}${c.Company?' ('+c.Company+')':''}</option>`).join('');
+  document.getElementById('enq-customer').innerHTML = opts;
+  document.getElementById('q-customer').innerHTML = opts;
+  const enqOpts = '<option value="">None</option>' +
+    DATA.Enquiries.map(e=>`<option value="${e.ID}">${e.ID} - ${e.CustomerName}</option>`).join('');
+  document.getElementById('q-enquiry').innerHTML = enqOpts;
+}
+
+// ---- BOOT ----
+document.addEventListener('DOMContentLoaded', () => {
+  if (API_URL) document.getElementById('api-url-input').value = API_URL;
+  if (USER && API_URL) {
+    document.getElementById('login-screen').classList.add('hidden');
+    initApp();
+  }
+});
+</script>
+</body>
+</html>
